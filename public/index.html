@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>E-Commerce and Inventory Management System</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #111;
+      --paper: #fff;
+      --cream: #fff4d6;
+      --mint: #a7f3d0;
+      --yellow: #ffd93d;
+      --green: #5be584;
+      --red: #ff5c5c;
+      --blue: #7cc4ff;
+      --pink: #ff9ecd;
+      --lilac: #c3b1ff;
+      --bw: 3px;
+      --shadow: 0.375rem 0.375rem 0 var(--ink);
+      --shadow-sm: 0.25rem 0.25rem 0 var(--ink);
+      --head: "Arial Black", "Helvetica Neue", Arial, system-ui, sans-serif;
+      --body: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      --mono: ui-monospace, "SF Mono", Consolas, "Courier New", monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--cream);
+      color: var(--ink);
+      font-family: var(--body);
+      line-height: 1.5;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    h1, h2, h3 {
+      font-family: var(--head);
+      font-weight: 900;
+      text-transform: uppercase;
+      line-height: 1.1;
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+
+    h2 { font-size: clamp(1.25rem, 3.5vw, 1.5rem); }
+    h3 { font-size: clamp(1.0625rem, 3vw, 1.25rem); }
+
+    a {
+      color: var(--ink);
+      font-weight: 800;
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 3px;
+    }
+
+    a:hover { background: var(--yellow); }
+
+    :focus-visible {
+      outline: 3px solid var(--ink);
+      outline-offset: 2px;
+      box-shadow: 0 0 0 6px var(--yellow);
+    }
+
+    .hidden { display: none !important; }
+
+    /* Shell & Layout */
+    .shell {
+      flex: 1 0 auto;
+      width: 100%;
+    }
+
+    .container {
+      max-width: 70rem;
+      margin: 0 auto;
+      padding: 0 1rem;
+    }
+
+    .main-stack {
+      padding-block: 1.5rem 2.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    /* Header */
+    .site-header {
+      background: var(--mint);
+      border-bottom: var(--bw) solid var(--ink);
+      box-shadow: 0 4px 0 var(--ink);
+      padding: 1rem 0;
+      margin-bottom: 0.25rem;
+    }
+
+    .header-inner {
+      display: flex;
+      gap: 0.75rem 1rem;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .wordmark {
+      background: var(--paper);
+      border: var(--bw) solid var(--ink);
+      box-shadow: var(--shadow-sm);
+      padding: 0.35rem 0.75rem;
+      font-family: var(--head);
+      font-weight: 900;
+      font-size: clamp(1.1rem, 3vw, 1.45rem);
+      text-transform: uppercase;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--paper);
+      border: 2px solid var(--ink);
+      padding: 0.25rem 0.6rem;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .badge-pink { background: var(--pink); }
+    .badge-yellow { background: var(--yellow); }
+    .badge-blue { background: var(--blue); }
+
+    .header-actions {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    /* Cards / Boxes */
+    .box {
+      background: var(--paper);
+      border: var(--bw) solid var(--ink);
+      box-shadow: var(--shadow);
+      border-radius: 0;
+      padding: 1.125rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .auth-shell {
+      flex: 1 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    #authView {
+      width: 100%;
+      max-width: 26rem;
+      margin: 0 auto;
+      padding: 1.5rem;
+    }
+
+    #authView h2 {
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.75rem;
+      border-bottom: var(--bw) solid var(--ink);
+    }
+
+    #authView form p {
+      margin: 0 0 0.875rem 0;
+    }
+
+    .row {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+
+    .section-head {
+      margin-bottom: 0.875rem;
+      padding-bottom: 0.625rem;
+      border-bottom: 2px solid var(--ink);
+    }
+
+    /* Notice / Live Log */
+    #log {
+      background: var(--blue);
+      color: var(--ink);
+      border: var(--bw) solid var(--ink);
+      box-shadow: var(--shadow-sm);
+      padding: 0.75rem 1rem;
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 1.25rem;
+    }
+
+    /* Inputs & Selects */
+    input, select {
+      background: var(--paper);
+      color: var(--ink);
+      border: var(--bw) solid var(--ink);
+      border-radius: 0;
+      padding: 0.5rem 0.75rem;
+      min-height: 2.75rem;
+      font-family: var(--body);
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    input::placeholder {
+      color: #555;
+      font-weight: 500;
+    }
+
+    /* Buttons */
+    button {
+      background: var(--yellow);
+      color: var(--ink);
+      border: var(--bw) solid var(--ink);
+      border-radius: 0;
+      box-shadow: var(--shadow-sm);
+      padding: 0.55rem 1rem;
+      min-height: 2.75rem;
+      font-family: var(--head);
+      font-size: 0.85rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: transform 80ms linear, box-shadow 80ms linear, background-color 80ms linear;
+    }
+
+    button.alt {
+      background: var(--paper);
+      color: var(--ink);
+    }
+
+    /* Semantic button colors matching Brutalist Pop */
+    #prodRows button,
+    #invRows button:not(.alt),
+    #custView button:not(.alt) {
+      background: var(--green);
+    }
+
+    #invRows button.alt,
+    #cartRows button.alt,
+    #orderRows button.alt {
+      background: var(--red);
+      color: var(--ink);
+    }
+
+    td button, td select {
+      min-height: 2.2rem;
+      padding: 0.35rem 0.7rem;
+      font-size: 0.78rem;
+    }
+
+    @media (hover: hover) {
+      button:not(:disabled):hover {
+        transform: translate(-2px, -2px);
+        box-shadow: var(--shadow);
+      }
+      button.alt:not(:disabled):hover {
+        background: var(--lilac);
+      }
+    }
+
+    button:not(:disabled):active {
+      transform: translate(4px, 4px);
+      box-shadow: none;
+    }
+
+    button:disabled {
+      background: var(--cream);
+      color: #666;
+      box-shadow: none;
+      cursor: not-allowed;
+      opacity: 0.75;
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin-top: 0.75rem;
+      border: var(--bw) solid var(--ink);
+      background: var(--paper);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    thead {
+      background: var(--cream);
+      border-bottom: var(--bw) solid var(--ink);
+    }
+
+    th {
+      padding: 0.65rem 0.75rem;
+      text-align: left;
+      font-family: var(--head);
+      font-size: 0.78rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 0.65rem 0.75rem;
+      border-bottom: 2px solid var(--ink);
+      vertical-align: middle;
+      font-weight: 600;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: #fffbeb;
+    }
+
+    /* Code / Reports output */
+    pre {
+      background: var(--cream);
+      border: var(--bw) solid var(--ink);
+      padding: 0.875rem;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      font-weight: 600;
+      overflow: auto;
+      margin: 0.75rem 0 0 0;
+    }
+
+    /* Footer */
+    .site-footer {
+      background: var(--lilac);
+      border-top: var(--bw) solid var(--ink);
+      padding: 1rem 0;
+      margin-top: auto;
+    }
+
+    .footer-inner {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN / REGISTER -->
+  <div id="authView" class="box" style="margin-top: 4rem; margin-bottom: 4rem;">
+    <h2 id="authTitle">E-Commerce and Inventory Management System — Login</h2>
+    <form onsubmit="auth(event)">
+      <p id="nameRow" class="hidden"><input id="uName" placeholder="Full Name" style="width:100%" /></p>
+      <p><input id="uEmail" type="email" placeholder="Email" required style="width:100%" /></p>
+      <p><input id="uPass" type="password" placeholder="Password" required style="width:100%" /></p>
+      <p id="roleRow" class="hidden">
+        <select id="uRole" style="width:100%"><option value="customer">Customer</option><option value="seller">Seller</option></select>
+      </p>
+      <button type="submit" style="width:100%">Continue</button>
+    </form>
+    <p style="font-size:0.875rem; margin-top:1rem; margin-bottom:0;"><a href="#" onclick="toggleMode(event)" id="modeLink">Register new account</a></p>
+  </div>
+
+  <!-- APP -->
+  <div id="appView" class="hidden shell">
+    <header class="site-header">
+      <div class="container header-inner">
+        <div class="brand-group">
+          <span class="wordmark">Shoply Store</span>
+          <span id="userLabel" class="badge badge-pink"></span>
+        </div>
+        <div class="header-actions">
+          <button class="alt" onclick="rename()">Rename</button>
+          <button class="alt" onclick="logout()">Logout</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container main-stack">
+      <div id="log">Socket.IO: Waiting for live events...</div>
+
+      <!-- CUSTOMER SECTION -->
+      <div id="custView" class="hidden">
+        <div class="box">
+          <div class="row section-head">
+            <h3>Products</h3>
+            <input id="q" placeholder="Search products..." oninput="loadProducts()" />
+          </div>
+          <div class="table-wrap">
+            <table><thead><tr><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th></th></tr></thead><tbody id="prodRows"></tbody></table>
+          </div>
+        </div>
+
+        <div class="box">
+          <div class="row section-head">
+            <h3>Cart</h3>
+            <span class="badge badge-yellow">Total: <span id="cartTotal">₹0</span></span>
+          </div>
+          <div class="table-wrap">
+            <table><thead><tr><th>Item</th><th>Qty</th><th>Subtotal</th><th></th></tr></thead><tbody id="cartRows"></tbody></table>
+          </div>
+          <div class="row" style="margin-top:1rem;">
+            <input id="addr" value="Hostel Block B, Gurugram" style="flex:1; min-width: 220px;" />
+            <button onclick="checkout()">Place Order</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ADMIN / SELLER SECTION -->
+      <div id="adminView" class="hidden">
+        <div class="box">
+          <div class="row section-head">
+            <h3>Inventory &amp; Products</h3>
+          </div>
+          <form onsubmit="addProduct(event)" class="row" style="margin-bottom: 1rem;">
+            <input id="pName" placeholder="Name" required style="flex:1; min-width: 140px;" />
+            <input id="pDesc" placeholder="Description" required style="flex:1.5; min-width: 180px;" />
+            <input id="pPrice" type="number" placeholder="Price (₹)" required style="width: 110px;" />
+            <input id="pStock" type="number" placeholder="Stock" required style="width: 100px;" />
+            <select id="pCat"></select>
+            <button type="submit">Add Product</button>
+          </form>
+          <div class="table-wrap">
+            <table><thead><tr><th>Product</th><th>Price</th><th>Stock</th><th>Actions</th></tr></thead><tbody id="invRows"></tbody></table>
+          </div>
+        </div>
+
+        <div class="box">
+          <div class="row section-head">
+            <h3>Aggregation Reports</h3>
+          </div>
+          <pre id="reportOut"></pre>
+        </div>
+      </div>
+
+      <!-- SHARED ORDERS -->
+      <div class="box">
+        <div class="row section-head">
+          <h3>Orders</h3>
+        </div>
+        <div class="table-wrap">
+          <table><thead><tr><th>ID</th><th>Items</th><th>Total</th><th>Status</th><th>Action</th></tr></thead><tbody id="orderRows"></tbody></table>
+        </div>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>E-Commerce &amp; Inventory Management System</span>
+        <span class="badge badge-yellow">Live Socket.IO Enabled</span>
+      </div>
+    </footer>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    let token = localStorage.getItem('token') || '';
+    let user = JSON.parse(localStorage.getItem('user') || 'null');
+    let isReg = false;
+    const inr = n => '₹' + Number(n || 0).toLocaleString('en-IN');
+
+    const socket = io({ auth: { token } });
+    socket.on('orderNotification', d => { log(`Order #${d.orderId.slice(-6)} -> ${d.status}`); refresh(); });
+    socket.on('lowStockAlert', d => { log(`LOW STOCK: ${d.name} (${d.remainingStock} left)`); refresh(); });
+    const log = msg => document.getElementById('log').textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+
+    async function api(url, opts = {}) {
+      const res = await fetch(url, {
+        ...opts,
+        headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message);
+      return data;
+    }
+
+    function toggleMode(e) {
+      e.preventDefault(); isReg = !isReg;
+      authTitle.textContent = isReg ? 'E-Commerce and Inventory Management System — Register' : 'E-Commerce and Inventory Management System — Login';
+      modeLink.textContent = isReg ? 'Back to Login' : 'Register new account';
+      nameRow.classList.toggle('hidden', !isReg);
+      roleRow.classList.toggle('hidden', !isReg);
+    }
+
+    async function auth(e) {
+      e.preventDefault();
+      try {
+        const body = isReg
+          ? { name: uName.value, email: uEmail.value, password: uPass.value, role: uRole.value }
+          : { email: uEmail.value, password: uPass.value };
+        const res = await api(isReg ? '/api/auth/register' : '/api/auth/login', { method: 'POST', body: JSON.stringify(body) });
+        token = res.accessToken; user = res.data;
+        localStorage.setItem('token', token); localStorage.setItem('user', JSON.stringify(user));
+        boot();
+      } catch (err) { alert(err.message); }
+    }
+
+    function logout() { localStorage.clear(); token = ''; user = null; boot(); }
+
+    async function rename() {
+      const name = prompt('New name:', user.name);
+      if (!name) return;
+      const res = await api('/api/auth/me', { method: 'PATCH', body: JSON.stringify({ name }) });
+      user.name = res.data.name; localStorage.setItem('user', JSON.stringify(user)); boot();
+    }
+
+    async function boot() {
+      authView.classList.toggle('hidden', !!user);
+      appView.classList.toggle('hidden', !user);
+      if (!user) return;
+      userLabel.textContent = `${user.name} (${user.role})`;
+      custView.classList.toggle('hidden', user.role !== 'customer');
+      adminView.classList.toggle('hidden', user.role === 'customer');
+      const cats = await api('/api/products/categories');
+      pCat.innerHTML = cats.data.map(c => `<option value="${c._id}">${c.name}</option>`).join('');
+      refresh();
+    }
+
+    async function refresh() {
+      if (!user) return;
+      await loadProducts();
+      await loadOrders();
+      if (user.role === 'customer') await loadCart();
+      else {
+        const [sales, inv] = await Promise.all([api('/api/reports/sales'), api('/api/reports/inventory')]);
+        reportOut.textContent = JSON.stringify({ sales: sales.data, inventory: inv.data }, null, 2);
+      }
+    }
+
+    async function loadProducts() {
+      const res = await api(`/api/products?search=${encodeURIComponent(q?.value || '')}&limit=50`);
+      prodRows.innerHTML = res.data.map(p => `<tr>
+        <td>${p.name}</td><td>${p.category?.name || ''}</td><td>${inr(p.price)}</td><td>${p.stock}</td>
+        <td><button onclick="addCart('${p._id}')" ${p.stock < 1 ? 'disabled' : ''}>Add</button></td>
+      </tr>`).join('');
+
+      invRows.innerHTML = res.data.map(p => `<tr>
+        <td>${p.name}</td><td>${inr(p.price)}</td><td>${p.stock}</td>
+        <td>
+          <button onclick="restock('${p._id}', ${p.stock})">+ Restock</button>
+          <button class="alt" onclick="delProd('${p._id}')">Delete</button>
+        </td>
+      </tr>`).join('');
+    }
+
+    async function addProduct(e) {
+      e.preventDefault();
+      await api('/api/products', { method: 'POST', body: JSON.stringify({
+        name: pName.value, description: pDesc.value, price: +pPrice.value, stock: +pStock.value, category: pCat.value
+      })});
+      e.target.reset(); refresh();
+    }
+
+    async function restock(id, cur) {
+      const add = +prompt('Units to add:', 10);
+      if (add > 0) { await api(`/api/products/${id}`, { method: 'PATCH', body: JSON.stringify({ stock: cur + add }) }); refresh(); }
+    }
+
+    async function delProd(id) { await api(`/api/products/${id}`, { method: 'DELETE' }); refresh(); }
+
+    async function loadCart() {
+      const res = await api('/api/cart');
+      cartTotal.textContent = inr(res.totalAmount);
+      cartRows.innerHTML = res.data.items.map(i => `<tr>
+        <td>${i.product.name}</td><td>${i.quantity}</td><td>${inr(i.product.price * i.quantity)}</td>
+        <td><button class="alt" onclick="rmCart('${i.product._id}')">Remove</button></td>
+      </tr>`).join('');
+    }
+
+    async function addCart(productId) { await api('/api/cart', { method: 'POST', body: JSON.stringify({ productId, quantity: 1 }) }); loadCart(); }
+    async function rmCart(id) { await api(`/api/cart/${id}`, { method: 'DELETE' }); loadCart(); }
+    async function checkout() {
+      try { await api('/api/orders', { method: 'POST', body: JSON.stringify({ shippingAddress: addr.value }) }); refresh(); }
+      catch (err) { alert(err.message); }
+    }
+
+    async function loadOrders() {
+      const res = await api(user.role === 'customer' ? '/api/orders/my' : '/api/orders');
+      orderRows.innerHTML = res.data.map(o => `<tr>
+        <td>#${o._id.slice(-6)}</td>
+        <td>${o.items.map(i => `${i.name} x${i.quantity}`).join(', ')}</td>
+        <td>${inr(o.totalAmount)}</td><td>${o.status}</td>
+        <td>${user.role === 'customer' && o.status === 'Pending'
+          ? `<button class="alt" onclick="setStatus('${o._id}','Cancelled')">Cancel</button>`
+          : user.role !== 'customer' && !['Delivered','Cancelled'].includes(o.status)
+            ? `<select onchange="setStatus('${o._id}',this.value)"><option value="">Move to...</option><option>Confirmed</option><option>Shipped</option><option>Delivered</option><option>Cancelled</option></select>`
+            : '—'}</td>
+      </tr>`).join('');
+    }
+
+    async function setStatus(id, status) {
+      if (!status) return;
+      try { await api(`/api/orders/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status }) }); refresh(); }
+      catch (err) { alert(err.message); }
+    }
+
+    boot();
+  </script>
+</body>
+</html>
